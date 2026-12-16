@@ -49,6 +49,19 @@ runtimeApp = runtimeApp
   .replace("try{\n      const r=await fetch(`${API_URL}/api/voice-token`", "try{\n      if(!API_URL) throw new Error('Voice server URL is not configured');\n      const r=await fetch(`${API_URL}/api/voice-token`");
 writeFileSync(appPath, runtimeApp);
 
+const serverPath = resolve(root, 'server/src/index.js');
+if (!existsSync(serverPath)) throw new Error('Starter archive is missing server/src/index.js.');
+let serverSource = readFileSync(serverPath, 'utf8');
+serverSource = serverSource
+  .replace("process.env.ADMIN_USERNAME||'Shrish'", "process.env.ADMIN_USERNAME||(process.env.NODE_ENV==='production'?'':'Shrish')")
+  .replace("process.env.ADMIN_PASSWORD||'Shrish'", "process.env.ADMIN_PASSWORD||(process.env.NODE_ENV==='production'?'':'Shrish')")
+  .replace("rooms:gameServer.matchMaker?.rooms?.length||0", "rooms:Object.keys(gameServer.matchMaker?.rooms||{}).length");
+serverSource = serverSource.replace(
+  "const app=express();",
+  "if(process.env.NODE_ENV==='production'&&(!process.env.ADMIN_USERNAME||!process.env.ADMIN_PASSWORD)) throw new Error('Set ADMIN_USERNAME and ADMIN_PASSWORD before production startup.');\nconst app=express();"
+);
+writeFileSync(serverPath, serverSource);
+
 const indexPath = resolve(clientDir, 'index.html');
 if (!existsSync(indexPath)) throw new Error('Starter archive did not contain client/index.html.');
 const html = `<!doctype html>
