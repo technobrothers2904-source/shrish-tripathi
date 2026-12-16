@@ -83,6 +83,7 @@ const html = `<!doctype html>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>\n    <script src="/mobile-controls.js" defer></script>
+    <script src="/quality-and-modes.js" defer></script>
   </body>
 </html>
 `;
