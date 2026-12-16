@@ -21,6 +21,25 @@ try {
 }
 
 const clientDir = resolve(root, 'client');
+
+// The starter uses the Colyseus 0.16 server API. Its matching browser SDK
+// is published as "colyseus.js" (not "@colyseus/sdk", which is for 0.17+).
+const clientPackagePath = resolve(clientDir, 'package.json');
+const appPath = resolve(clientDir, 'src/ui/App.jsx');
+if (!existsSync(clientPackagePath) || !existsSync(appPath)) {
+  throw new Error('Starter archive is missing the expected client package or app source.');
+}
+const clientPackage = JSON.parse(readFileSync(clientPackagePath, 'utf8'));
+delete clientPackage.dependencies['@colyseus/sdk'];
+clientPackage.dependencies['colyseus.js'] = '^0.16.22';
+writeFileSync(clientPackagePath, JSON.stringify(clientPackage, null, 2) + '\\n');
+const appSource = readFileSync(appPath, 'utf8').replace(
+  /from ['"]@colyseus\\/sdk['"]/,
+  "from 'colyseus.js'"
+);
+writeFileSync(appPath, appSource);
+
+
 const indexPath = resolve(clientDir, 'index.html');
 if (!existsSync(indexPath)) throw new Error('Starter archive did not contain client/index.html.');
 const html = `<!doctype html>
