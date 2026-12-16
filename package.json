@@ -1,9 +1,9 @@
 {
-  "name": "operation-zero-deployment",
+  "name": "operation-zero",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "scripts": {
-    "sync:starter": "node scripts/prepare-build.mjs",
-    "build": "npm run sync:starter && npm --prefix client install && npm --prefix client run build"
+    "build": "npm --prefix client install && npm --prefix client run build",
+    "dev": "npm --prefix client run dev"
   }
 }
