@@ -41,6 +41,7 @@ writeFileSync(appPath, appSource);
 let runtimeApp = readFileSync(appPath, 'utf8');
 runtimeApp = runtimeApp
   .replace("import { Client } from 'colyseus.js';", "import { Client } from 'colyseus.js';")
+  .replace("const player = useRef({ x: 0, z: 4, yaw: 0, pitch: 0, vy: 0 });", "const player = useRef({ x: 0, y: 0, z: 4, yaw: 0, pitch: 0, vy: 0 });")
   .replace("const GAME_URL = import.meta.env.VITE_GAME_SERVER_URL || 'ws://localhost:2567';", "const GAME_URL = import.meta.env.VITE_GAME_SERVER_URL || '';")
   .replace("const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:2567';", "const API_URL = import.meta.env.VITE_API_URL || '';")
   .replace("const c=new Client(GAME_URL);const r=await c.joinOrCreate('battle',{name:'Operator'});", "if(!GAME_URL){setStatus('SERVER URL NOT CONFIGURED');return;}const c=new Client(GAME_URL);const r=await c.joinOrCreate('battle',{name:'Operator'});")
