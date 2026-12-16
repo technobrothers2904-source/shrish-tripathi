@@ -1,0 +1,9 @@
+{
+  "name": "operation-zero-deployment",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "prepare": "node scripts/prepare-build.mjs",
+    "build": "npm run prepare && npm --prefix client install && npm --prefix client run build"
+  }
+}
