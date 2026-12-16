@@ -13,7 +13,7 @@ try {
   if (unzip.status !== 0) throw new Error('Could not extract the OPERATION ZERO starter archive.');
   for (const folder of ['client', 'server']) {
     const source = resolve(extracted, folder);
-    if (!existsSync(source)) throw new Error(\`Starter archive is missing \${folder}/.\`);
+    if (!existsSync(source)) throw new Error(`Starter archive is missing ${folder}/.`);
     cpSync(source, resolve(root, folder), { recursive: true, force: true });
   }
 } finally {
@@ -40,7 +40,7 @@ writeFileSync(appPath, appSource);
 
 const indexPath = resolve(clientDir, 'index.html');
 if (!existsSync(indexPath)) throw new Error('Starter archive did not contain client/index.html.');
-const html = \`<!doctype html>
+const html = `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -60,17 +60,17 @@ const html = \`<!doctype html>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
-\`;
+`;
 writeFileSync(indexPath, html);
 
 const publicDir = resolve(clientDir, 'public');
 mkdirSync(publicDir, { recursive: true });
-const rawSite = process.env.SITE_URL || (process.env.VERCEL_URL ? \`https://\${process.env.VERCEL_URL}\` : '');
+const rawSite = process.env.SITE_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '');
 const site = rawSite.replace(/\/$/, '');
-writeFileSync(resolve(publicDir, 'robots.txt'), 'User-agent: *\nAllow: /\n' + (site ? \`Sitemap: \${site}/sitemap.xml\n\` : ''));
+writeFileSync(resolve(publicDir, 'robots.txt'), 'User-agent: *\nAllow: /\n' + (site ? `Sitemap: ${site}/sitemap.xml\n` : ''));
 if (site) {
   const safeSite = site.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  writeFileSync(resolve(publicDir, 'sitemap.xml'), \`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>\${safeSite}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url></urlset>\n\`);
+  writeFileSync(resolve(publicDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${safeSite}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url></urlset>\n`);
 } else {
   console.warn('SITE_URL/VERCEL_URL not set: sitemap.xml will be added after a deployment URL is configured.');
 }
