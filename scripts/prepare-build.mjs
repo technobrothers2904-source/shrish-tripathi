@@ -38,6 +38,17 @@ const appSource = readFileSync(appPath, 'utf8').replace(
 );
 writeFileSync(appPath, appSource);
 
+let runtimeApp = readFileSync(appPath, 'utf8');
+runtimeApp = runtimeApp
+  .replace("import { Client } from 'colyseus.js';", "import { Client } from 'colyseus.js';")
+  .replace("const GAME_URL = import.meta.env.VITE_GAME_SERVER_URL || 'ws://localhost:2567';", "const GAME_URL = import.meta.env.VITE_GAME_SERVER_URL || '';")
+  .replace("const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:2567';", "const API_URL = import.meta.env.VITE_API_URL || '';")
+  .replace("const c=new Client(GAME_URL);const r=await c.joinOrCreate('battle',{name:'Operator'});", "if(!GAME_URL){setStatus('SERVER URL NOT CONFIGURED');return;}const c=new Client(GAME_URL);const r=await c.joinOrCreate('battle',{name:'Operator'});")
+  .replace("const login=async e=>{e.preventDefault();setStatus('Checking…');try{", "const login=async e=>{e.preventDefault();if(!API_URL){setStatus('Admin server URL is not configured. Set VITE_API_URL in Vercel.');return;}setStatus('Checking…');try{")
+  .replace("useEffect(()=>{if(session)fetch(`${API_URL}/api/admin/stats`", "useEffect(()=>{if(session&&API_URL)fetch(`${API_URL}/api/admin/stats`")
+  .replace("try{\n      const r=await fetch(`${API_URL}/api/voice-token`", "try{\n      if(!API_URL) throw new Error('Voice server URL is not configured');\n      const r=await fetch(`${API_URL}/api/voice-token`");
+writeFileSync(appPath, runtimeApp);
+
 const indexPath = resolve(clientDir, 'index.html');
 if (!existsSync(indexPath)) throw new Error('Starter archive did not contain client/index.html.');
 const html = `<!doctype html>
