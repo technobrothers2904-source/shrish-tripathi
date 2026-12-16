@@ -1,45 +1,67 @@
 # OPERATION ZERO
 
-A browser-based, first-person modern military team-deathmatch prototype for up to 10 players.
+A browser-based first-person modern military team-deathmatch prototype for up to 10 players.
 
-## Repository layout
-
-The original starter source is preserved in `operation-zero-starter.zip`. The root build script extracts it into `client/` and `server/` before a Vercel build. This keeps the original starter archive intact while making the repository deployable.
-
-## Deploy the website on Vercel
+## Deploy the frontend (Vercel)
 
 1. Import this repository into Vercel.
-2. Set the project **Root Directory** to the repository root (not `client`).
-3. Keep the build command as `npm run build` and output directory as `client/dist` (also configured in `vercel.json`).
-4. Add a custom domain in Vercel when ready. The build creates `robots.txt` and `sitemap.xml` using `SITE_URL` or Vercel's deployment URL.
+2. Root Directory: `./` (repository root).
+3. Build Command: `npm run build`.
+4. Output Directory: `client/dist`.
+5. After deploying the backend (next section), add these Vercel Environment Variables for **Production**, **Preview**, and **Development**:
+   - `VITE_GAME_SERVER_URL` = backend WebSocket URL, beginning with `wss://`.
+   - `VITE_API_URL` = same backend HTTPS URL, beginning with `https://`.
+6. Redeploy the frontend after adding/changing environment variables.
 
-## Run locally
+## Deploy the multiplayer + admin backend (Render)
 
-Requirements: Node.js 20+ and npm.
+This repository includes `render.yaml` for a persistent Node service.
 
+1. Open Render and choose **New → Blueprint**.
+2. Connect this GitHub repository and deploy the `operation-zero-server` service from `render.yaml`.
+3. In the Render service environment settings, set:
+   - `ADMIN_USERNAME` = your chosen admin username.
+   - `ADMIN_PASSWORD` = a strong, unique password (do not reuse your GitHub/Vercel password).
+   - `CLIENT_ORIGIN` = your exact Vercel website origin, e.g. `https://your-project.vercel.app`.
+   - LiveKit variables only if voice chat is required: `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`.
+4. Wait for the Render service to become healthy. Test `https://YOUR-RENDER-SERVICE.onrender.com/health`; it should return JSON with `ok: true`.
+5. Copy the Render URL into Vercel:
+   - `VITE_API_URL=https://YOUR-RENDER-SERVICE.onrender.com`
+   - `VITE_GAME_SERVER_URL=wss://YOUR-RENDER-SERVICE.onrender.com`
+6. Redeploy Vercel. Admin login and multiplayer will not work until these two URLs point to a live backend.
+
+## Local development
+
+Requirements: Node.js 20+.
+
+Terminal 1:
 ```bash
-npm run prepare
-npm --prefix client install
-npm --prefix client run dev
+cd server
+cp .env.example .env
+npm install
+npm start
 ```
 
-Run the multiplayer server in another terminal:
-
+Terminal 2:
 ```bash
-npm --prefix server install
-cp server/.env.example server/.env
-npm --prefix server run dev
+cd client
+npm install
+npm run dev
 ```
 
-Set the client environment variables from `client/.env.example`. For online multiplayer, deploy the Colyseus server as a persistent Node.js service and configure `VITE_GAME_SERVER_URL` and `VITE_API_URL`. Configure LiveKit credentials on the server to enable voice chat.
+The local client defaults to `ws://localhost:2567` and `http://localhost:2567` only when running directly from the original starter. The deployment build intentionally requires real backend URLs rather than silently connecting visitors to their own localhost.
 
-## Important before public launch
+## Admin access and safety
 
-- This is a prototype foundation, not a finished competitive FPS. Hit detection is currently placeholder logic and needs server-authoritative raycasting, anti-cheat protections, testing, and moderation.
-- Set strong, unique `ADMIN_USERNAME` and `ADMIN_PASSWORD` server environment variables. Never publish secrets or commit `.env` files.
-- Vercel hosts the frontend; the Colyseus WebSocket server must run on a persistent Node host.
-- Test gameplay, voice, mobile behaviour, and security before inviting public players.
+- Production requires `ADMIN_USERNAME` and `ADMIN_PASSWORD` on the backend.
+- Never put admin credentials in Vercel frontend variables or commit a `.env` file.
+- The starter admin dashboard currently displays basic server statistics; it is not a complete moderation console.
+- Ask a parent/guardian to help manage hosting accounts and deployment secrets.
 
-## Search engine indexing
+## Current game limitations
 
-The build emits a crawlable title, description, Open Graph metadata, `robots.txt`, and a sitemap. After connecting a permanent domain, submit `https://YOUR-DOMAIN/sitemap.xml` in Google Search Console and request indexing for the homepage. Search engines decide when and whether to index a site; this setup cannot guarantee ranking or instant indexing.
+This is a playable prototype foundation, not a finished commercial FPS. The arena uses placeholder geometry; hit detection is basic placeholder logic and must be replaced with server-authoritative aiming/raycasting and anti-cheat checks before public competitive play. Voice chat requires LiveKit credentials. Test browser permissions, mobile controls, server load, and moderation before inviting players.
+
+## Google indexing
+
+The build adds crawlable page metadata, `robots.txt`, and a sitemap based on the Vercel deployment URL. Once a permanent domain is connected, submit its `/sitemap.xml` in Google Search Console. Indexing is controlled by Google and is not guaranteed to be instant.
