@@ -1,12 +1,24 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 
 const root = process.cwd();
 const archive = resolve(root, 'operation-zero-starter.zip');
 if (!existsSync(archive)) throw new Error('operation-zero-starter.zip is missing from the repository root.');
-const unzip = spawnSync('unzip', ['-o', archive, '-d', root], { stdio: 'inherit' });
-if (unzip.status !== 0) throw new Error('Could not extract the OPERATION ZERO starter archive.');
+
+const extracted = mkdtempSync(join(tmpdir(), 'operation-zero-'));
+try {
+  const unzip = spawnSync('unzip', ['-q', archive, '-d', extracted], { stdio: 'inherit' });
+  if (unzip.status !== 0) throw new Error('Could not extract the OPERATION ZERO starter archive.');
+  for (const folder of ['client', 'server']) {
+    const source = resolve(extracted, folder);
+    if (!existsSync(source)) throw new Error(`Starter archive is missing ${folder}/.`);
+    cpSync(source, resolve(root, folder), { recursive: true, force: true });
+  }
+} finally {
+  rmSync(extracted, { recursive: true, force: true });
+}
 
 const clientDir = resolve(root, 'client');
 const indexPath = resolve(clientDir, 'index.html');
@@ -38,10 +50,10 @@ const publicDir = resolve(clientDir, 'public');
 mkdirSync(publicDir, { recursive: true });
 const rawSite = process.env.SITE_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '');
 const site = rawSite.replace(/\/$/, '');
-writeFileSync(resolve(publicDir, 'robots.txt'), 'User-agent: *\nAllow: /\n' + (site ? `Sitemap: ${site}/sitemap.xml\n` : ''));
+writeFileSync(resolve(publicDir, 'robots.txt'), 'User-agent: *\\nAllow: /\\n' + (site ? `Sitemap: ${site}/sitemap.xml\\n` : ''));
 if (site) {
   const safeSite = site.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  writeFileSync(resolve(publicDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${safeSite}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url></urlset>\n`);
+  writeFileSync(resolve(publicDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${safeSite}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url></urlset>\\n`);
 } else {
   console.warn('SITE_URL/VERCEL_URL not set: sitemap.xml will be added after a deployment URL is configured.');
 }
